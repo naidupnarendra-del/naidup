@@ -1,0 +1,648 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Startup connection check document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // =========================================================================
+    // Global Hardened Helper Primitives
+    // =========================================================================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'naidupnarendra@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwner(uid) {
+      return isVerified() && request.auth.uid == uid;
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isBusinessOwner(businessId) {
+      return isVerified() &&
+        exists(/databases/$(database)/documents/businesses/$(businessId)) &&
+        get(/databases/$(database)/documents/businesses/$(businessId)).data.ownerId == request.auth.uid;
+    }
+
+    function isBusinessOwnerAfter(businessId) {
+      return isVerified() &&
+        existsAfter(/databases/$(database)/documents/businesses/$(businessId)) &&
+        getAfter(/databases/$(database)/documents/businesses/$(businessId)).data.ownerId == request.auth.uid;
+    }
+
+    // =========================================================================
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // =========================================================================
+    function isValidUserPublic(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'businessId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'businessId', 'createdAt', 'updatedAt']) &&
+        data.uid == userId &&
+        isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        isValidId(data.businessId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivate(data, userId) {
+      return data.keys().hasAll(['uid', 'fullName', 'email', 'businessId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'fullName', 'email', 'phone', 'avatarUrl', 'businessId', 'createdAt', 'updatedAt']) &&
+        data.uid == userId &&
+        isValidId(data.uid) &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 180 &&
+        isValidOptionalString(data, 'phone', 32) &&
+        isValidOptionalString(data, 'avatarUrl', 500) &&
+        isValidId(data.businessId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBusiness(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'currency', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerId', 'name', 'email', 'phone', 'address', 'city', 'state', 'postalCode', 'gstin', 'logoUrl', 'currency', 'createdAt', 'updatedAt']) &&
+        data.ownerId == request.auth.uid &&
+        isValidId(data.ownerId) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 140 &&
+        data.currency is string && data.currency.size() >= 3 && data.currency.size() <= 8 &&
+        isValidOptionalString(data, 'email', 180) &&
+        isValidOptionalString(data, 'phone', 32) &&
+        isValidOptionalString(data, 'address', 300) &&
+        isValidOptionalString(data, 'city', 80) &&
+        isValidOptionalString(data, 'state', 80) &&
+        isValidOptionalString(data, 'postalCode', 20) &&
+        isValidOptionalString(data, 'gstin', 32) &&
+        isValidOptionalString(data, 'logoUrl', 500) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSettings(data, businessId) {
+      return data.keys().hasAll(['businessId', 'ownerId', 'invoicePrefix', 'poPrefix', 'defaultTaxRate', 'defaultMinStock', 'enableLowStockAlerts', 'defaultCurrency', 'compactProductTable', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['businessId', 'ownerId', 'invoicePrefix', 'poPrefix', 'invoiceFooter', 'defaultTaxRate', 'defaultMinStock', 'enableLowStockAlerts', 'defaultCurrency', 'compactProductTable', 'createdAt', 'updatedAt']) &&
+        data.businessId == businessId &&
+        data.ownerId == request.auth.uid &&
+        data.invoicePrefix is string && data.invoicePrefix.size() >= 1 && data.invoicePrefix.size() <= 16 &&
+        data.poPrefix is string && data.poPrefix.size() >= 1 && data.poPrefix.size() <= 16 &&
+        isValidOptionalString(data, 'invoiceFooter', 300) &&
+        data.defaultTaxRate is number && data.defaultTaxRate >= 0 && data.defaultTaxRate <= 100 &&
+        data.defaultMinStock is number && data.defaultMinStock >= 0 &&
+        data.enableLowStockAlerts is bool &&
+        data.defaultCurrency is string && data.defaultCurrency.size() >= 3 && data.defaultCurrency.size() <= 8 &&
+        data.compactProductTable is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(data, businessId) {
+      return data.keys().hasAll(['businessId', 'ownerId', 'name', 'isDemo', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['businessId', 'ownerId', 'name', 'description', 'isDemo', 'createdAt', 'updatedAt']) &&
+        data.businessId == businessId &&
+        data.ownerId == request.auth.uid &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        isValidOptionalString(data, 'description', 300) &&
+        data.isDemo is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSupplier(data, businessId) {
+      return data.keys().hasAll(['businessId', 'ownerId', 'supplierCode', 'name', 'phone', 'isDemo', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['businessId', 'ownerId', 'supplierCode', 'name', 'companyName', 'contactPerson', 'phone', 'email', 'address', 'city', 'state', 'postalCode', 'isDemo', 'createdAt', 'updatedAt']) &&
+        data.businessId == businessId &&
+        data.ownerId == request.auth.uid &&
+        data.supplierCode is string && data.supplierCode.size() >= 1 && data.supplierCode.size() <= 32 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 4 && data.phone.size() <= 32 &&
+        isValidOptionalString(data, 'companyName', 140) &&
+        isValidOptionalString(data, 'contactPerson', 120) &&
+        isValidOptionalString(data, 'email', 180) &&
+        isValidOptionalString(data, 'address', 300) &&
+        isValidOptionalString(data, 'city', 80) &&
+        isValidOptionalString(data, 'state', 80) &&
+        isValidOptionalString(data, 'postalCode', 20) &&
+        data.isDemo is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCustomer(data, businessId) {
+      return data.keys().hasAll(['businessId', 'ownerId', 'customerCode', 'fullName', 'phone', 'registrationDate', 'isDemo', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['businessId', 'ownerId', 'customerCode', 'fullName', 'phone', 'email', 'address', 'city', 'state', 'postalCode', 'registrationDate', 'isDemo', 'createdAt', 'updatedAt']) &&
+        data.businessId == businessId &&
+        data.ownerId == request.auth.uid &&
+        data.customerCode is string && data.customerCode.size() >= 1 && data.customerCode.size() <= 32 &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 4 && data.phone.size() <= 32 &&
+        data.registrationDate is string && data.registrationDate.size() == 10 &&
+        isValidOptionalString(data, 'email', 180) &&
+        isValidOptionalString(data, 'address', 300) &&
+        isValidOptionalString(data, 'city', 80) &&
+        isValidOptionalString(data, 'state', 80) &&
+        isValidOptionalString(data, 'postalCode', 20) &&
+        data.isDemo is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data, businessId) {
+      return data.keys().hasAll(['businessId', 'ownerId', 'productCode', 'name', 'sku', 'purchasePrice', 'sellingPrice', 'openingStock', 'currentStock', 'minStockLevel', 'status', 'isDemo', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['businessId', 'ownerId', 'productCode', 'name', 'sku', 'barcode', 'imageUrl', 'categoryId', 'categoryName', 'brand', 'description', 'purchasePrice', 'sellingPrice', 'openingStock', 'currentStock', 'minStockLevel', 'supplierId', 'supplierName', 'status', 'isDemo', 'createdAt', 'updatedAt']) &&
+        data.businessId == businessId &&
+        data.ownerId == request.auth.uid &&
+        data.productCode is string && data.productCode.size() >= 1 && data.productCode.size() <= 32 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+        data.sku is string && data.sku.size() >= 1 && data.sku.size() <= 64 &&
+        isValidOptionalString(data, 'barcode', 64) &&
+        isValidOptionalString(data, 'imageUrl', 500) &&
+        isValidOptionalString(data, 'categoryId', 128) &&
+        isValidOptionalString(data, 'categoryName', 80) &&
+        isValidOptionalString(data, 'brand', 80) &&
+        isValidOptionalString(data, 'description', 500) &&
+        isValidOptionalString(data, 'supplierId', 128) &&
+        isValidOptionalString(data, 'supplierName', 120) &&
+        data.purchasePrice is number && data.purchasePrice >= 0 &&
+        data.sellingPrice is number && data.sellingPrice >= 0 &&
+        data.openingStock is number && data.openingStock >= 0 &&
+        data.currentStock is number && data.currentStock >= 0 &&
+        data.minStockLevel is number && data.minStockLevel >= 0 &&
+        data.status in ['active', 'inactive'] &&
+        data.isDemo is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSale(data, businessId) {
+      return data.keys().hasAll(['businessId', 'ownerId', 'invoiceNumber', 'saleDate', 'status', 'subtotal', 'discount', 'tax', 'grandTotal', 'amountPaid', 'dueAmount', 'paymentMethod', 'paymentStatus', 'itemCount', 'isDemo', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['businessId', 'ownerId', 'invoiceNumber', 'customerId', 'customerName', 'customerPhone', 'saleDate', 'status', 'subtotal', 'discount', 'tax', 'grandTotal', 'amountPaid', 'dueAmount', 'paymentMethod', 'paymentStatus', 'notes', 'itemCount', 'isDemo', 'createdAt', 'updatedAt']) &&
+        data.businessId == businessId &&
+        data.ownerId == request.auth.uid &&
+        data.invoiceNumber is string && data.invoiceNumber.size() >= 1 && data.invoiceNumber.size() <= 48 &&
+        isValidOptionalString(data, 'customerId', 128) &&
+        isValidOptionalString(data, 'customerName', 120) &&
+        isValidOptionalString(data, 'customerPhone', 32) &&
+        isValidOptionalString(data, 'notes', 400) &&
+        data.saleDate is string && data.saleDate.size() == 10 &&
+        data.status in ['draft', 'confirmed', 'cancelled', 'returned'] &&
+        data.subtotal is number && data.subtotal >= 0 &&
+        data.discount is number && data.discount >= 0 &&
+        data.tax is number && data.tax >= 0 &&
+        data.grandTotal is number && data.grandTotal >= 0 &&
+        data.amountPaid is number && data.amountPaid >= 0 &&
+        data.dueAmount is number && data.dueAmount >= 0 &&
+        data.paymentMethod in ['Cash', 'UPI', 'Card', 'Bank Transfer', 'Other'] &&
+        data.paymentStatus in ['paid', 'partially_paid', 'unpaid'] &&
+        data.itemCount is number && data.itemCount >= 1 &&
+        data.isDemo is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSaleItem(data, businessId) {
+      return data.keys().hasAll(['businessId', 'ownerId', 'saleId', 'productId', 'productName', 'sku', 'quantity', 'unitPrice', 'unitCost', 'lineTotal', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['businessId', 'ownerId', 'saleId', 'productId', 'productName', 'sku', 'quantity', 'unitPrice', 'unitCost', 'lineTotal', 'createdAt', 'updatedAt']) &&
+        data.businessId == businessId &&
+        data.ownerId == request.auth.uid &&
+        isValidId(data.saleId) &&
+        isValidId(data.productId) &&
+        data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 160 &&
+        data.sku is string && data.sku.size() >= 1 && data.sku.size() <= 64 &&
+        data.quantity is number && data.quantity > 0 &&
+        data.unitPrice is number && data.unitPrice >= 0 &&
+        data.unitCost is number && data.unitCost >= 0 &&
+        data.lineTotal is number && data.lineTotal >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPurchase(data, businessId) {
+      return data.keys().hasAll(['businessId', 'ownerId', 'poNumber', 'purchaseDate', 'status', 'subtotal', 'discount', 'tax', 'totalAmount', 'amountPaid', 'dueAmount', 'paymentMethod', 'paymentStatus', 'itemCount', 'isDemo', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['businessId', 'ownerId', 'poNumber', 'supplierId', 'supplierName', 'purchaseDate', 'status', 'subtotal', 'discount', 'tax', 'totalAmount', 'amountPaid', 'dueAmount', 'paymentMethod', 'paymentStatus', 'notes', 'itemCount', 'isDemo', 'createdAt', 'updatedAt']) &&
+        data.businessId == businessId &&
+        data.ownerId == request.auth.uid &&
+        data.poNumber is string && data.poNumber.size() >= 1 && data.poNumber.size() <= 48 &&
+        isValidOptionalString(data, 'supplierId', 128) &&
+        isValidOptionalString(data, 'supplierName', 120) &&
+        isValidOptionalString(data, 'notes', 400) &&
+        data.purchaseDate is string && data.purchaseDate.size() == 10 &&
+        data.status in ['draft', 'ordered', 'received', 'cancelled'] &&
+        data.subtotal is number && data.subtotal >= 0 &&
+        data.discount is number && data.discount >= 0 &&
+        data.tax is number && data.tax >= 0 &&
+        data.totalAmount is number && data.totalAmount >= 0 &&
+        data.amountPaid is number && data.amountPaid >= 0 &&
+        data.dueAmount is number && data.dueAmount >= 0 &&
+        data.paymentMethod in ['Cash', 'UPI', 'Card', 'Bank Transfer', 'Other'] &&
+        data.paymentStatus in ['paid', 'partially_paid', 'unpaid'] &&
+        data.itemCount is number && data.itemCount >= 1 &&
+        data.isDemo is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPurchaseItem(data, businessId) {
+      return data.keys().hasAll(['businessId', 'ownerId', 'purchaseId', 'productId', 'productName', 'sku', 'quantity', 'purchasePrice', 'lineTotal', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['businessId', 'ownerId', 'purchaseId', 'productId', 'productName', 'sku', 'quantity', 'purchasePrice', 'lineTotal', 'createdAt', 'updatedAt']) &&
+        data.businessId == businessId &&
+        data.ownerId == request.auth.uid &&
+        isValidId(data.purchaseId) &&
+        isValidId(data.productId) &&
+        data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 160 &&
+        data.sku is string && data.sku.size() >= 1 && data.sku.size() <= 64 &&
+        data.quantity is number && data.quantity > 0 &&
+        data.purchasePrice is number && data.purchasePrice >= 0 &&
+        data.lineTotal is number && data.lineTotal >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPayment(data, businessId) {
+      return data.keys().hasAll(['businessId', 'ownerId', 'paymentNumber', 'partyType', 'paymentDate', 'amount', 'paymentMethod', 'isAdvance', 'isDemo', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['businessId', 'ownerId', 'paymentNumber', 'partyType', 'customerId', 'supplierId', 'partyName', 'saleId', 'purchaseId', 'referenceDoc', 'paymentDate', 'amount', 'paymentMethod', 'referenceNote', 'isAdvance', 'isDemo', 'createdAt', 'updatedAt']) &&
+        data.businessId == businessId &&
+        data.ownerId == request.auth.uid &&
+        data.paymentNumber is string && data.paymentNumber.size() >= 1 && data.paymentNumber.size() <= 48 &&
+        data.partyType in ['customer', 'supplier'] &&
+        isValidOptionalString(data, 'customerId', 128) &&
+        isValidOptionalString(data, 'supplierId', 128) &&
+        isValidOptionalString(data, 'partyName', 120) &&
+        isValidOptionalString(data, 'saleId', 128) &&
+        isValidOptionalString(data, 'purchaseId', 128) &&
+        isValidOptionalString(data, 'referenceDoc', 64) &&
+        isValidOptionalString(data, 'referenceNote', 240) &&
+        data.paymentDate is string && data.paymentDate.size() == 10 &&
+        data.amount is number && data.amount > 0 &&
+        data.paymentMethod in ['Cash', 'UPI', 'Card', 'Bank Transfer', 'Other'] &&
+        data.isAdvance is bool &&
+        data.isDemo is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStockMovement(data, businessId) {
+      return data.keys().hasAll(['businessId', 'ownerId', 'productId', 'productName', 'sku', 'movementType', 'quantity', 'previousStock', 'newStock', 'reason', 'movementDate', 'isDemo', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['businessId', 'ownerId', 'productId', 'productName', 'sku', 'movementType', 'quantity', 'previousStock', 'newStock', 'referenceType', 'referenceId', 'reason', 'notes', 'movementDate', 'isDemo', 'createdAt', 'updatedAt']) &&
+        data.businessId == businessId &&
+        data.ownerId == request.auth.uid &&
+        isValidId(data.productId) &&
+        data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 160 &&
+        data.sku is string && data.sku.size() >= 1 && data.sku.size() <= 64 &&
+        data.movementType in ['stock_in', 'stock_out', 'correction', 'sale', 'sale_return', 'sale_cancel', 'purchase_receive', 'purchase_cancel', 'opening'] &&
+        data.quantity is number &&
+        data.previousStock is number && data.previousStock >= 0 &&
+        data.newStock is number && data.newStock >= 0 &&
+        isValidOptionalString(data, 'referenceType', 32) &&
+        isValidOptionalString(data, 'referenceId', 128) &&
+        data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 200 &&
+        isValidOptionalString(data, 'notes', 300) &&
+        data.movementDate is string && data.movementDate.size() == 10 &&
+        data.isDemo is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNotification(data, businessId) {
+      return data.keys().hasAll(['businessId', 'ownerId', 'type', 'title', 'message', 'severity', 'isRead', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['businessId', 'ownerId', 'type', 'title', 'message', 'severity', 'isRead', 'referenceType', 'referenceId', 'createdAt', 'updatedAt']) &&
+        data.businessId == businessId &&
+        data.ownerId == request.auth.uid &&
+        data.type is string && data.type.size() >= 1 && data.type.size() <= 48 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 320 &&
+        data.severity in ['info', 'success', 'warning', 'danger'] &&
+        data.isRead is bool &&
+        isValidOptionalString(data, 'referenceType', 32) &&
+        isValidOptionalString(data, 'referenceId', 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data, businessId) {
+      return data.keys().hasAll(['businessId', 'ownerId', 'action', 'entityType', 'summary', 'createdAt']) &&
+        data.keys().hasOnly(['businessId', 'ownerId', 'action', 'entityType', 'entityId', 'summary', 'createdAt']) &&
+        data.businessId == businessId &&
+        data.ownerId == request.auth.uid &&
+        data.action is string && data.action.size() >= 1 && data.action.size() <= 64 &&
+        data.entityType is string && data.entityType.size() >= 1 && data.entityType.size() <= 48 &&
+        isValidOptionalString(data, 'entityId', 128) &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 300 &&
+        data.createdAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection Match Rules
+    // =========================================================================
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isVerified() && (existing().uid == request.auth.uid || isAdmin());
+      allow create: if isValidId(userId) && isOwner(userId) &&
+        isValidUserPublic(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isOwner(userId) &&
+        isValidUserPublic(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'businessId', 'updatedAt']);
+      allow delete: if false;
+
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow create: if isValidId(userId) && isValidId(docId) && isOwner(userId) &&
+          isValidUserPrivate(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(docId) && isOwner(userId) &&
+          isValidUserPrivate(incoming(), userId) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phone', 'avatarUrl', 'businessId', 'updatedAt']);
+        allow delete: if false;
+      }
+    }
+
+    match /businesses/{businessId} {
+      allow get: if isValidId(businessId) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(businessId) && isVerified() &&
+        isValidBusiness(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(businessId) && isVerified() &&
+        isValidBusiness(incoming()) &&
+        (existing().ownerId == request.auth.uid || isAdmin()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'phone', 'address', 'city', 'state', 'postalCode', 'gstin', 'logoUrl', 'currency', 'updatedAt']);
+      allow delete: if false;
+
+      match /settings/{settingId} {
+        allow get: if isValidId(businessId) && isValidId(settingId) && isBusinessOwner(businessId);
+        allow list: if isValidId(businessId) && isVerified() && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(businessId) && isValidId(settingId) && isVerified() &&
+          isValidSettings(incoming(), businessId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isBusinessOwnerAfter(businessId);
+        allow update: if isValidId(businessId) && isValidId(settingId) && isVerified() &&
+          isValidSettings(incoming(), businessId) &&
+          isBusinessOwner(businessId) &&
+          incoming().businessId == existing().businessId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['invoicePrefix', 'poPrefix', 'invoiceFooter', 'defaultTaxRate', 'defaultMinStock', 'enableLowStockAlerts', 'defaultCurrency', 'compactProductTable', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      match /categories/{categoryId} {
+        allow get: if isValidId(businessId) && isValidId(categoryId) && isBusinessOwner(businessId);
+        allow list: if isValidId(businessId) && isVerified() && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(businessId) && isValidId(categoryId) && isVerified() &&
+          isValidCategory(incoming(), businessId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isBusinessOwnerAfter(businessId);
+        allow update: if isValidId(businessId) && isValidId(categoryId) && isVerified() &&
+          isValidCategory(incoming(), businessId) &&
+          isBusinessOwner(businessId) &&
+          incoming().businessId == existing().businessId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'updatedAt']);
+        allow delete: if isValidId(businessId) && isValidId(categoryId) && isBusinessOwner(businessId);
+      }
+
+      match /suppliers/{supplierId} {
+        allow get: if isValidId(businessId) && isValidId(supplierId) && isBusinessOwner(businessId);
+        allow list: if isValidId(businessId) && isVerified() && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(businessId) && isValidId(supplierId) && isVerified() &&
+          isValidSupplier(incoming(), businessId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isBusinessOwnerAfter(businessId);
+        allow update: if isValidId(businessId) && isValidId(supplierId) && isVerified() &&
+          isValidSupplier(incoming(), businessId) &&
+          isBusinessOwner(businessId) &&
+          incoming().businessId == existing().businessId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['supplierCode', 'name', 'companyName', 'contactPerson', 'phone', 'email', 'address', 'city', 'state', 'postalCode', 'updatedAt']);
+        allow delete: if isValidId(businessId) && isValidId(supplierId) && isBusinessOwner(businessId);
+      }
+
+      match /customers/{customerId} {
+        allow get: if isValidId(businessId) && isValidId(customerId) && isBusinessOwner(businessId);
+        allow list: if isValidId(businessId) && isVerified() && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(businessId) && isValidId(customerId) && isVerified() &&
+          isValidCustomer(incoming(), businessId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isBusinessOwnerAfter(businessId);
+        allow update: if isValidId(businessId) && isValidId(customerId) && isVerified() &&
+          isValidCustomer(incoming(), businessId) &&
+          isBusinessOwner(businessId) &&
+          incoming().businessId == existing().businessId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['customerCode', 'fullName', 'phone', 'email', 'address', 'city', 'state', 'postalCode', 'registrationDate', 'updatedAt']);
+        allow delete: if isValidId(businessId) && isValidId(customerId) && isBusinessOwner(businessId);
+      }
+
+      match /products/{productId} {
+        allow get: if isValidId(businessId) && isValidId(productId) && isBusinessOwner(businessId);
+        allow list: if isValidId(businessId) && isVerified() && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(businessId) && isValidId(productId) && isVerified() &&
+          isValidProduct(incoming(), businessId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isBusinessOwnerAfter(businessId);
+        allow update: if isValidId(businessId) && isValidId(productId) && isVerified() &&
+          isValidProduct(incoming(), businessId) &&
+          isBusinessOwner(businessId) &&
+          incoming().businessId == existing().businessId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['productCode', 'name', 'sku', 'barcode', 'imageUrl', 'categoryId', 'categoryName', 'brand', 'description', 'purchasePrice', 'sellingPrice', 'minStockLevel', 'supplierId', 'supplierName', 'status', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['currentStock', 'purchasePrice', 'updatedAt'])
+          );
+        allow delete: if isValidId(businessId) && isValidId(productId) && isBusinessOwner(businessId);
+      }
+
+      match /sales/{saleId} {
+        allow get: if isValidId(businessId) && isValidId(saleId) && isBusinessOwner(businessId);
+        allow list: if isValidId(businessId) && isVerified() && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(businessId) && isValidId(saleId) && isVerified() &&
+          isValidSale(incoming(), businessId) &&
+          incoming().status in ['draft', 'confirmed'] &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isBusinessOwnerAfter(businessId);
+        allow update: if isValidId(businessId) && isValidId(saleId) && isVerified() &&
+          isValidSale(incoming(), businessId) &&
+          isBusinessOwner(businessId) &&
+          existing().status in ['draft', 'confirmed'] &&
+          incoming().businessId == existing().businessId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            (existing().status == 'draft' && incoming().diff(existing()).affectedKeys().hasOnly(['invoiceNumber', 'customerId', 'customerName', 'customerPhone', 'saleDate', 'status', 'subtotal', 'discount', 'tax', 'grandTotal', 'amountPaid', 'dueAmount', 'paymentMethod', 'paymentStatus', 'notes', 'itemCount', 'updatedAt'])) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['amountPaid', 'dueAmount', 'paymentStatus', 'updatedAt'])
+          );
+        allow delete: if isValidId(businessId) && isValidId(saleId) && isBusinessOwner(businessId) && existing().status == 'draft';
+      }
+
+      match /saleItems/{itemId} {
+        allow get: if isValidId(businessId) && isValidId(itemId) && isBusinessOwner(businessId);
+        allow list: if isValidId(businessId) && isVerified() && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(businessId) && isValidId(itemId) && isVerified() &&
+          isValidSaleItem(incoming(), businessId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isBusinessOwnerAfter(businessId);
+        allow update: if isValidId(businessId) && isValidId(itemId) && isVerified() &&
+          isValidSaleItem(incoming(), businessId) &&
+          isBusinessOwner(businessId) &&
+          incoming().businessId == existing().businessId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['unitCost', 'updatedAt']);
+        allow delete: if isValidId(businessId) && isValidId(itemId) && isBusinessOwner(businessId);
+      }
+
+      match /purchases/{purchaseId} {
+        allow get: if isValidId(businessId) && isValidId(purchaseId) && isBusinessOwner(businessId);
+        allow list: if isValidId(businessId) && isVerified() && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(businessId) && isValidId(purchaseId) && isVerified() &&
+          isValidPurchase(incoming(), businessId) &&
+          incoming().status in ['draft', 'ordered', 'received'] &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isBusinessOwnerAfter(businessId);
+        allow update: if isValidId(businessId) && isValidId(purchaseId) && isVerified() &&
+          isValidPurchase(incoming(), businessId) &&
+          isBusinessOwner(businessId) &&
+          existing().status in ['draft', 'ordered', 'received'] &&
+          incoming().businessId == existing().businessId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            (existing().status in ['draft', 'ordered'] && incoming().diff(existing()).affectedKeys().hasOnly(['poNumber', 'supplierId', 'supplierName', 'purchaseDate', 'status', 'subtotal', 'discount', 'tax', 'totalAmount', 'amountPaid', 'dueAmount', 'paymentMethod', 'paymentStatus', 'notes', 'itemCount', 'updatedAt'])) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['amountPaid', 'dueAmount', 'paymentStatus', 'updatedAt'])
+          );
+        allow delete: if isValidId(businessId) && isValidId(purchaseId) && isBusinessOwner(businessId) && existing().status == 'draft';
+      }
+
+      match /purchaseItems/{itemId} {
+        allow get: if isValidId(businessId) && isValidId(itemId) && isBusinessOwner(businessId);
+        allow list: if isValidId(businessId) && isVerified() && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(businessId) && isValidId(itemId) && isVerified() &&
+          isValidPurchaseItem(incoming(), businessId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isBusinessOwnerAfter(businessId);
+        allow update: if false;
+        allow delete: if isValidId(businessId) && isValidId(itemId) && isBusinessOwner(businessId);
+      }
+
+      match /payments/{paymentId} {
+        allow get: if isValidId(businessId) && isValidId(paymentId) && isBusinessOwner(businessId);
+        allow list: if isValidId(businessId) && isVerified() && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(businessId) && isValidId(paymentId) && isVerified() &&
+          isValidPayment(incoming(), businessId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isBusinessOwnerAfter(businessId);
+        allow update, delete: if false;
+      }
+
+      match /stockMovements/{movementId} {
+        allow get: if isValidId(businessId) && isValidId(movementId) && isBusinessOwner(businessId);
+        allow list: if isValidId(businessId) && isVerified() && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(businessId) && isValidId(movementId) && isVerified() &&
+          isValidStockMovement(incoming(), businessId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isBusinessOwnerAfter(businessId);
+        allow update, delete: if false;
+      }
+
+      match /notifications/{notificationId} {
+        allow get: if isValidId(businessId) && isValidId(notificationId) && isBusinessOwner(businessId);
+        allow list: if isValidId(businessId) && isVerified() && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(businessId) && isValidId(notificationId) && isVerified() &&
+          isValidNotification(incoming(), businessId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isBusinessOwnerAfter(businessId);
+        allow update: if isValidId(businessId) && isValidId(notificationId) && isVerified() &&
+          isValidNotification(incoming(), businessId) &&
+          isBusinessOwner(businessId) &&
+          incoming().businessId == existing().businessId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['isRead', 'updatedAt']);
+        allow delete: if isValidId(businessId) && isValidId(notificationId) && isBusinessOwner(businessId);
+      }
+
+      match /auditLogs/{logId} {
+        allow get: if isValidId(businessId) && isValidId(logId) && isBusinessOwner(businessId);
+        allow list: if isValidId(businessId) && isVerified() && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(businessId) && isValidId(logId) && isVerified() &&
+          isValidAuditLog(incoming(), businessId) &&
+          incoming().createdAt == request.time &&
+          isBusinessOwnerAfter(businessId);
+        allow update, delete: if false;
+      }
+    }
+  }
+}

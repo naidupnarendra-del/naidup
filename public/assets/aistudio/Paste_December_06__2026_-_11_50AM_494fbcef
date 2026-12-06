@@ -1,0 +1,1450 @@
+# STOCKIFY
+## DIGITAL INVENTORY AND SALES MANAGEMENT SYSTEM
+### COMPLETE FULL-STACK WEB APPLICATION DEVELOPMENT PROMPT
+
+---
+
+# 1. PROJECT INTRODUCTION
+
+Act as a senior full-stack developer, UI/UX designer, database architect and software engineer.
+
+Build a complete, professional, modern and fully functional web application named:
+
+**STOCKIFY – DIGITAL INVENTORY AND SALES MANAGEMENT SYSTEM**
+
+Tagline: **Manage Stock. Track Sales. Grow Smarter.**
+
+Stockify is a digital business management platform designed to help small businesses, retail shops, wholesalers and inventory managers manage their complete business operations from one application.
+
+The application must replace traditional manual inventory registers and spreadsheets.
+
+The system must allow users to manage:
+
+- Products
+- Product categories
+- Inventory and stock
+- Sales
+- Purchases
+- Customers
+- Suppliers
+- Payments
+- Invoices
+- Reports
+- Business analytics
+- Notifications
+- Business settings
+
+IMPORTANT: Build a real, functional full-stack application, not just a static frontend, prototype, landing page or dashboard design.
+
+Every navigation link, form, button, table action, calculation and database operation must work correctly.
+
+---
+
+# 2. APPLICATION INFORMATION
+
+Application Name: STOCKIFY
+
+Full Name: Digital Inventory and Sales Management System
+
+Tagline: Manage Stock. Track Sales. Grow Smarter.
+
+Primary Currency: Indian Rupee (₹)
+
+Number Format: Indian numbering format where appropriate.
+
+Date Format: DD/MM/YYYY
+
+Target Users:
+- Small business owners
+- Retail shop owners
+- Wholesale businesses
+- Store managers
+- Inventory managers
+- Sales managers
+
+Primary Platform: Web application.
+
+Device Support:
+- Desktop
+- Laptop
+- Tablet
+- Android
+- iPhone
+
+---
+
+# 3. TECHNOLOGY STACK
+
+Use the following technologies.
+
+## Frontend
+
+- React.js
+- TypeScript
+- Vite
+- Tailwind CSS
+- React Router
+- Lucide React icons
+- Recharts
+- React Hook Form
+- Zod validation
+
+## Backend
+
+Use SUPABASE as the complete backend platform.
+
+## Database
+
+Use SUPABASE PostgreSQL relational database.
+
+## Authentication
+
+Use Supabase Authentication.
+
+## File Storage
+
+Use Supabase Storage.
+
+## Server-Side Operations
+
+Use PostgreSQL functions, RPC and Supabase Edge Functions wherever appropriate.
+
+IMPORTANT TECHNOLOGY RULE:
+
+Do not use Firebase.
+
+Do not use MongoDB.
+
+Do not replace Supabase with another backend.
+
+Supabase must be the primary backend and PostgreSQL must be the primary database.
+
+---
+
+# 4. PROFESSIONAL UI/UX DESIGN
+
+Create a premium-quality, professional SaaS business management interface.
+
+The website should look like a modern commercial inventory management application.
+
+## Design Theme
+
+Use a clean and premium dashboard design.
+
+Color palette:
+
+- Primary: Deep Navy Blue (#14213D)
+- Secondary: Royal Blue (#2563EB)
+- Background: Light Grey (#F8FAFC)
+- Cards: White (#FFFFFF)
+- Success: Green (#16A34A)
+- Warning: Orange (#F59E0B)
+- Danger: Red (#DC2626)
+- Main Text: Dark Slate (#1E293B)
+- Secondary Text: Grey (#64748B)
+
+## Design Requirements
+
+- Modern professional appearance.
+- Consistent spacing.
+- Clean typography.
+- Rounded dashboard cards.
+- Subtle shadows.
+- Smooth hover effects.
+- Professional charts.
+- Clear data tables.
+- Attractive forms.
+- Consistent icons.
+- Proper alignment.
+- Responsive layout.
+- Light theme as the default.
+
+Avoid:
+- Overcrowded layouts.
+- Unnecessary animations.
+- Excessive gradients.
+- Random colors.
+- Inconsistent components.
+- Tiny unreadable text.
+
+Make the application visually attractive and easy to use.
+
+---
+
+# 5. APPLICATION STRUCTURE
+
+Create a professional application layout.
+
+## Sidebar Navigation
+
+Add the following navigation items:
+
+1. Dashboard
+2. Products
+3. Categories
+4. Inventory
+5. Sales
+6. Purchases
+7. Customers
+8. Suppliers
+9. Payments
+10. Reports & Analytics
+11. Notifications
+12. Settings
+13. Logout
+
+Sidebar requirements:
+
+- Display the STOCKIFY logo.
+- Display navigation icons.
+- Highlight the currently selected page.
+- Support collapsing and expanding.
+- Work properly on mobile devices.
+
+## Top Navigation Bar
+
+Include:
+
+- Global search.
+- Notification icon.
+- User profile.
+- User account dropdown.
+- Business name.
+- Current date.
+- Mobile sidebar toggle.
+
+---
+
+# 6. LANDING PAGE
+
+Create a professional landing page for Stockify.
+
+Include:
+
+- Stockify logo.
+- Hero section.
+- Main heading.
+- Short application description.
+- Login button.
+- Register button.
+- Key features.
+- Benefits.
+- Product management preview.
+- Sales management preview.
+- Inventory management preview.
+- Reports preview.
+- Footer.
+
+Main heading:
+
+"Manage Your Business Smarter with Stockify"
+
+Supporting text:
+
+"A complete digital solution to manage inventory, sales, purchases, customers and business performance in one place."
+
+The landing page should be professional and responsive.
+
+---
+
+# 7. AUTHENTICATION SYSTEM
+
+Use Supabase Authentication.
+
+Create the following pages:
+
+## Registration Page
+
+Fields:
+
+- Full Name
+- Business Name
+- Email Address
+- Phone Number
+- Password
+- Confirm Password
+
+Include form validation and password visibility.
+
+After successful registration, create the user profile and business records securely.
+
+## Login Page
+
+Fields:
+
+- Email Address
+- Password
+
+Features:
+
+- Login.
+- Remember session.
+- Forgot password.
+- Show/hide password.
+- Form validation.
+- Error messages.
+
+## Forgot Password
+
+Implement Supabase password reset functionality.
+
+## Logout
+
+Securely sign the user out and redirect to the login page.
+
+## Protected Routes
+
+Only authenticated and authorized users should access the application dashboard.
+
+Maintain authentication sessions correctly.
+
+---
+
+# 8. DASHBOARD
+
+Create a premium dashboard that displays a complete business overview.
+
+## Summary Cards
+
+Display:
+
+1. Total Products
+2. Total Stock Quantity
+3. Total Sales
+4. Total Revenue
+5. Total Purchases
+6. Low Stock Products
+7. Total Customers
+8. Pending Payments
+
+Each card should include:
+
+- Icon.
+- Title.
+- Main value.
+- Relevant status.
+- Comparison with previous period when sufficient historical data exists.
+
+## Sales Analytics
+
+Create a monthly sales chart.
+
+Display:
+
+- Total sales.
+- Revenue.
+- Number of transactions.
+- Monthly trends.
+
+## Purchase Analytics
+
+Display monthly purchase amounts.
+
+## Sales vs Purchases
+
+Create a comparison chart.
+
+## Inventory Analytics
+
+Display:
+
+- Available stock.
+- Low stock.
+- Out of stock.
+- Stock distribution by category.
+
+## Top-Selling Products
+
+Show the most frequently sold products.
+
+## Recent Transactions
+
+Display recent:
+
+- Sales.
+- Purchases.
+- Payments.
+- Inventory movements.
+
+## Dashboard Filters
+
+Include:
+
+- Today.
+- Last 7 days.
+- Last 30 days.
+- This month.
+- This year.
+- Custom date range.
+
+All dashboard statistics and charts must use real Supabase database data.
+
+Never use hardcoded statistics as the final implementation.
+
+---
+
+# 9. PRODUCT MANAGEMENT
+
+Create a complete product management module.
+
+## Add Product Form
+
+Fields:
+
+- Product Name
+- Product ID
+- SKU
+- Barcode
+- Product Image
+- Category
+- Brand
+- Description
+- Purchase Price
+- Selling Price
+- Opening Stock
+- Minimum Stock Level
+- Supplier
+- Product Status
+
+## Product Management Features
+
+- Add products.
+- Edit products.
+- Delete products.
+- View product details.
+- Search products.
+- Filter products.
+- Sort products.
+- Upload product images.
+- View stock quantity.
+- View purchase price.
+- View selling price.
+- View product category.
+- View product history.
+
+Prevent duplicate SKUs within the same business.
+
+Use Supabase Storage for product images.
+
+Display products in a professional table.
+
+Table columns:
+
+- Image
+- Product Name
+- SKU
+- Category
+- Purchase Price
+- Selling Price
+- Stock
+- Status
+- Actions
+
+Add pagination and responsive table design.
+
+---
+
+# 10. CATEGORY MANAGEMENT
+
+Create a category management module.
+
+Features:
+
+- Add category.
+- Edit category.
+- Delete category.
+- View categories.
+- Search categories.
+- Display number of products in each category.
+
+Example categories:
+
+- Electronics
+- Grocery
+- Clothing
+- Stationery
+- Furniture
+- Accessories
+- Home Appliances
+
+Prevent accidental deletion of categories associated with existing products.
+
+---
+
+# 11. INVENTORY MANAGEMENT
+
+Create a complete inventory management module.
+
+## Inventory Overview
+
+Display:
+
+- Total Stock.
+- Available Stock.
+- Low Stock.
+- Out of Stock.
+- Stock Valuation.
+
+## Stock Operations
+
+Allow users to:
+
+- Receive stock.
+- Adjust stock.
+- Record stock out.
+- View stock movement history.
+- Search inventory.
+- Filter inventory.
+- View product stock status.
+
+## Stock Adjustment Form
+
+Fields:
+
+- Product
+- Adjustment Type
+- Quantity
+- Reason
+- Date
+- Notes
+
+Adjustment types:
+
+- Stock In
+- Stock Out
+- Correction
+
+## Stock Alerts
+
+Automatically identify products whose stock is:
+
+- Below minimum stock level.
+- Equal to zero.
+
+Display visual warnings.
+
+## Inventory Rules
+
+- Stock must never become negative.
+- Every stock change must create a stock movement record.
+- Record transaction date and reason.
+- Stock must update automatically after confirmed sales and received purchases.
+- Maintain stock history.
+
+---
+
+# 12. SALES MANAGEMENT
+
+Create a complete sales management module.
+
+## Sales Overview
+
+Display:
+
+- Total Sales.
+- Total Revenue.
+- Today's Sales.
+- Pending Payments.
+- Completed Transactions.
+
+## Create New Sale
+
+Create a professional sales form.
+
+Fields:
+
+- Invoice Number (automatically generated)
+- Customer
+- Sale Date
+- Products
+- Quantity
+- Unit Selling Price
+- Discount
+- Tax
+- Subtotal
+- Grand Total
+- Amount Paid
+- Payment Method
+- Payment Status
+- Notes
+
+Allow multiple products in a single sale.
+
+Automatically calculate:
+
+Subtotal = Sum of Product Quantity × Selling Price
+
+Grand Total = Subtotal - Discount + Tax
+
+Due Amount = Grand Total - Amount Paid
+
+## Payment Methods
+
+- Cash
+- UPI
+- Card
+- Bank Transfer
+- Other
+
+## Payment Status
+
+- Paid
+- Partially Paid
+- Unpaid
+
+## Sales Features
+
+- Create sales.
+- Edit eligible draft sales.
+- View sales.
+- Search invoices.
+- Filter sales by date.
+- View customer details.
+- Print invoices.
+- Download invoices as PDF.
+- Record additional payments.
+- Manage returns.
+- Cancel eligible sales.
+
+## Invoice Design
+
+Create a professional printable invoice.
+
+Include:
+
+- Stockify branding.
+- Business name.
+- Business address.
+- Contact details.
+- GSTIN if provided.
+- Invoice number.
+- Invoice date.
+- Customer information.
+- Product details.
+- Quantity.
+- Unit price.
+- Tax.
+- Discount.
+- Grand total.
+- Amount paid.
+- Balance due.
+- Payment status.
+
+Use Indian Rupee formatting.
+
+Only confirmed sales should reduce inventory.
+
+Draft invoices must not reduce inventory.
+
+Cancelled sales and returns must restore stock correctly and maintain an audit trail.
+
+---
+
+# 13. PURCHASE MANAGEMENT
+
+Create a complete purchase management module.
+
+## Purchase Overview
+
+Display:
+
+- Total Purchases.
+- Today's Purchases.
+- Pending Purchases.
+- Total Purchase Amount.
+
+## Create Purchase
+
+Fields:
+
+- Purchase Order Number.
+- Supplier.
+- Purchase Date.
+- Products.
+- Quantity.
+- Purchase Price.
+- Tax.
+- Discount.
+- Total Amount.
+- Amount Paid.
+- Payment Method.
+- Payment Status.
+- Notes.
+
+## Purchase Features
+
+- Create purchase orders.
+- Edit eligible draft purchases.
+- View purchases.
+- Search purchases.
+- Filter by date.
+- Filter by supplier.
+- View purchase details.
+- Print purchase records.
+- Record payments.
+- Cancel eligible purchases.
+
+Only received purchases should increase stock.
+
+Draft or unreceived purchases must not increase inventory.
+
+Record every stock increase in stock movement history.
+
+---
+
+# 14. CUSTOMER MANAGEMENT
+
+Create a complete customer management module.
+
+## Customer Form
+
+Fields:
+
+- Customer ID.
+- Full Name.
+- Phone Number.
+- Email Address.
+- Address.
+- City.
+- State.
+- Postal Code.
+- Registration Date.
+
+## Customer Features
+
+- Add customers.
+- Edit customers.
+- Delete customers when allowed.
+- View customers.
+- Search customers.
+- View customer details.
+- View purchase history.
+- View total purchases.
+- View outstanding balance.
+
+Display customers in a professional table.
+
+---
+
+# 15. SUPPLIER MANAGEMENT
+
+Create a complete supplier management module.
+
+## Supplier Form
+
+Fields:
+
+- Supplier ID.
+- Supplier Name.
+- Company Name.
+- Contact Person.
+- Phone Number.
+- Email Address.
+- Address.
+- City.
+- State.
+- Postal Code.
+
+## Supplier Features
+
+- Add suppliers.
+- Edit suppliers.
+- Delete suppliers when allowed.
+- View supplier details.
+- Search suppliers.
+- View supplied products.
+- View purchase history.
+- View total purchase amount.
+- View outstanding supplier payments.
+
+---
+
+# 16. PAYMENT MANAGEMENT
+
+Create a separate payment management module.
+
+Display:
+
+- Total Payments Received.
+- Customer Outstanding Amount.
+- Supplier Outstanding Amount.
+- Recent Payments.
+
+Features:
+
+- Record customer payments.
+- Record supplier payments.
+- View payment history.
+- Search payments.
+- Filter by payment method.
+- Filter by date.
+- View transaction details.
+- Print payment receipts.
+
+Payment methods:
+
+- Cash.
+- UPI.
+- Card.
+- Bank Transfer.
+- Other.
+
+Maintain proper payment references to sales and purchases.
+
+Do not allow payments to exceed the outstanding amount without an explicitly supported advance-payment workflow.
+
+---
+
+# 17. REPORTS AND ANALYTICS
+
+Create a complete reports and analytics module.
+
+Reports:
+
+1. Daily Sales Report.
+2. Weekly Sales Report.
+3. Monthly Sales Report.
+4. Yearly Sales Report.
+5. Product Sales Report.
+6. Top-Selling Products Report.
+7. Inventory Report.
+8. Low Stock Report.
+9. Out-of-Stock Report.
+10. Purchase Report.
+11. Customer Report.
+12. Supplier Report.
+13. Payment Report.
+14. Revenue Report.
+15. Gross Profit Report.
+
+## Report Features
+
+- Date range selection.
+- Product filters.
+- Category filters.
+- Customer filters.
+- Supplier filters.
+- Charts.
+- Summary cards.
+- Detailed tables.
+- PDF export.
+- CSV export.
+- Excel-compatible export.
+
+All reports must be calculated using real database records.
+
+Use correct financial calculations.
+
+Clearly distinguish:
+
+- Sales Revenue.
+- Purchase Cost.
+- Cost of Goods Sold.
+- Gross Profit.
+- Outstanding Payments.
+
+Gross Profit = Net Sales Revenue - Cost of Goods Sold.
+
+Do not calculate profit by simply subtracting all purchases from sales revenue.
+
+---
+
+# 18. NOTIFICATION SYSTEM
+
+Create a notification center.
+
+Notifications should be generated for:
+
+- Low stock.
+- Out-of-stock products.
+- New sales.
+- New purchases.
+- Pending customer payments.
+- Pending supplier payments.
+- Important inventory changes.
+
+Features:
+
+- Notification count.
+- Mark as read.
+- Mark all as read.
+- View notification details.
+- Notification date.
+
+Use database-backed notifications.
+
+---
+
+# 19. SETTINGS
+
+Create a complete settings page.
+
+## Business Profile
+
+Fields:
+
+- Business Name.
+- Business Logo.
+- Business Email.
+- Phone Number.
+- Address.
+- City.
+- State.
+- Postal Code.
+- GSTIN.
+- Currency.
+
+## Account Settings
+
+- User Name.
+- Email.
+- Password management.
+- Profile information.
+- Logout.
+
+## Invoice Settings
+
+- Invoice Prefix.
+- Business Details.
+- Invoice Footer.
+- Tax Configuration.
+
+## Inventory Settings
+
+- Default Minimum Stock Level.
+- Stock Alert Preferences.
+- Default Currency.
+- Product Display Preferences.
+
+---
+
+# 20. SUPABASE BACKEND CONFIGURATION
+
+Supabase is the only backend provider for this project.
+
+Use the official Supabase JavaScript client:
+
+@supabase/supabase-js
+
+Create a reusable Supabase client.
+
+Use environment variables:
+
+VITE_SUPABASE_URL
+
+VITE_SUPABASE_ANON_KEY
+
+Never expose the Supabase service role key in frontend code.
+
+Create a clear configuration file.
+
+If Supabase credentials are not available, create the integration structure and a clear setup screen or instructions.
+
+Do not pretend that database operations succeeded when Supabase is not connected.
+
+---
+
+# 21. POSTGRESQL DATABASE DESIGN
+
+Create a proper relational PostgreSQL database.
+
+Create these tables:
+
+1. profiles
+2. businesses
+3. business_users
+4. categories
+5. products
+6. customers
+7. suppliers
+8. sales
+9. sale_items
+10. purchases
+11. purchase_items
+12. payments
+13. stock_movements
+14. notifications
+15. business_settings
+16. audit_logs
+
+## Database Requirements
+
+- UUID primary keys.
+- Foreign keys.
+- Unique constraints.
+- Check constraints.
+- Appropriate indexes.
+- Numeric types for money and quantities.
+- Created_at timestamps.
+- Updated_at timestamps.
+- Proper relationships.
+- Referential integrity.
+
+Use NUMERIC types for monetary amounts instead of floating-point types.
+
+Use appropriate decimal precision for quantities.
+
+Create database migration SQL files.
+
+Create a separate seed SQL file for demo data.
+
+---
+
+# 22. DATABASE RELATIONSHIPS
+
+Implement the following relationships:
+
+- One business has multiple users.
+- One business has multiple categories.
+- One business has multiple products.
+- One business has multiple customers.
+- One business has multiple suppliers.
+- One customer can have multiple sales.
+- One supplier can have multiple purchases.
+- One sale can contain multiple sale items.
+- One purchase can contain multiple purchase items.
+- One product can have multiple stock movements.
+- One sale can have multiple payment records.
+- One purchase can have multiple payment records.
+
+All business-owned records must have proper business_id references.
+
+Ensure database relationships are correct.
+
+---
+
+# 23. INVENTORY AND TRANSACTION DATABASE LOGIC
+
+This is one of the most important parts of the project.
+
+Implement stock operations using PostgreSQL transactions or secure database functions.
+
+## Sales Transaction
+
+When a sale is confirmed:
+
+1. Validate the user's business access.
+2. Validate the selected products.
+3. Lock or safely validate affected stock records.
+4. Check stock availability.
+5. Prevent negative stock.
+6. Create the sale.
+7. Create sale item records.
+8. Reduce inventory.
+9. Create stock movement records.
+10. Record payments.
+11. Update the relevant transaction totals.
+
+All operations must succeed or fail together.
+
+## Purchase Transaction
+
+When a purchase is received:
+
+1. Validate the user's business access.
+2. Create or update the purchase.
+3. Create purchase item records.
+4. Increase stock.
+5. Create stock movement records.
+6. Record payments.
+7. Update transaction totals.
+
+Use atomic database transactions.
+
+## Important Rules
+
+- Draft sales do not affect stock.
+- Confirmed sales reduce stock.
+- Draft purchases do not affect stock.
+- Received purchases increase stock.
+- Cancelled transactions must reverse their stock effects where applicable.
+- Prevent duplicate processing.
+- Maintain audit records.
+- Do not silently delete completed financial transactions.
+
+Implement safe handling for concurrent stock updates.
+
+---
+
+# 24. SUPABASE ROW LEVEL SECURITY
+
+Enable Row Level Security on all business-related tables.
+
+Create proper RLS policies.
+
+Rules:
+
+- Users can only view authorized businesses.
+- Users can only view their business's products.
+- Users cannot access another business's sales.
+- Users cannot access another business's purchases.
+- Users cannot modify another business's customers.
+- Users cannot modify another business's suppliers.
+- Users cannot access unauthorized payments.
+- Users cannot modify unauthorized stock movements.
+- Users cannot bypass security by modifying frontend requests.
+
+Use authenticated user IDs and authorized business memberships.
+
+Never rely only on frontend route protection.
+
+Never expose service role credentials.
+
+Test RLS policies using multiple user accounts.
+
+---
+
+# 25. SUPABASE STORAGE
+
+Create these storage buckets:
+
+1. product-images
+2. business-logos
+3. documents
+
+Requirements:
+
+- Secure upload.
+- Image preview.
+- Image replacement.
+- Image deletion where permitted.
+- File type validation.
+- File size validation.
+- Storage access policies.
+
+Users must only upload and access files belonging to their authorized business.
+
+---
+
+# 26. SEARCH AND FILTER FUNCTIONALITY
+
+Implement working search and filters throughout the application.
+
+Search:
+
+- Products.
+- SKU.
+- Categories.
+- Customers.
+- Suppliers.
+- Invoices.
+- Purchases.
+- Payments.
+
+Filters:
+
+- Date.
+- Category.
+- Status.
+- Payment method.
+- Customer.
+- Supplier.
+- Stock availability.
+
+Implement pagination and sorting for large datasets.
+
+Use efficient database queries.
+
+---
+
+# 27. APPLICATION PERFORMANCE
+
+Ensure:
+
+- Reusable React components.
+- Proper TypeScript types.
+- Efficient Supabase queries.
+- Database indexes.
+- Lazy loading where useful.
+- Loading states.
+- Error handling.
+- Empty states.
+- Form validation.
+- Avoid unnecessary database requests.
+- Avoid unnecessary component re-rendering.
+
+Keep the code organized and maintainable.
+
+---
+
+# 28. RESPONSIVE DESIGN
+
+The application must work on all screen sizes.
+
+## Desktop
+
+- Full sidebar.
+- Multi-column dashboard.
+- Complete data tables.
+- Full navigation.
+
+## Tablet
+
+- Collapsible sidebar.
+- Responsive cards.
+- Adapted tables.
+
+## Mobile
+
+- Mobile navigation drawer.
+- Single-column cards.
+- Responsive forms.
+- Scrollable or adapted tables.
+- Touch-friendly controls.
+- Readable charts.
+- Proper spacing.
+
+Test the application on mobile screen sizes.
+
+---
+
+# 29. DEMO DATA
+
+Create realistic sample data for initial testing.
+
+Include:
+
+- 15 or more products.
+- 5 or more categories.
+- 5 or more customers.
+- 5 or more suppliers.
+- Sample sales.
+- Sample purchases.
+- Sample payments.
+- Sample stock movements.
+
+Use Indian business examples.
+
+Example products:
+
+- Laptop.
+- Keyboard.
+- Mouse.
+- Monitor.
+- USB Cable.
+- Notebook.
+- Pen.
+- Printer.
+- Headphones.
+- Mobile Accessories.
+- Office Chair.
+- Computer Table.
+
+Clearly distinguish demo data from real transactions.
+
+Never mix demo data with real business records without explicit permission.
+
+---
+
+# 30. ERROR HANDLING AND VALIDATION
+
+Implement proper validation for every form.
+
+Examples:
+
+- Product name is required.
+- SKU must be unique within a business.
+- Selling price cannot be negative.
+- Purchase price cannot be negative.
+- Quantity must be valid.
+- Customer information must be validated.
+- Email must have a valid format.
+- Payment amount must be valid.
+- Stock cannot become negative.
+- Required fields cannot be empty.
+
+Display understandable error messages.
+
+Show success notifications only after the database confirms success.
+
+Include loading states during database operations.
+
+---
+
+# 31. SECURITY REQUIREMENTS
+
+Implement:
+
+- Supabase Authentication.
+- PostgreSQL RLS.
+- Secure database functions.
+- Input validation.
+- Authorization checks.
+- Protected routes.
+- Safe file uploads.
+- Secure environment variables.
+- Audit logging.
+
+Do not expose passwords, secret keys or sensitive business information.
+
+Use least-privilege access.
+
+Protect financial records and inventory operations.
+
+---
+
+# 32. PROJECT FILE STRUCTURE
+
+Organize the code professionally.
+
+Suggested structure:
+
+src/
+  components/
+    layout/
+    dashboard/
+    products/
+    inventory/
+    sales/
+    purchases/
+    customers/
+    suppliers/
+    payments/
+    reports/
+    common/
+
+  pages/
+    LandingPage.tsx
+    LoginPage.tsx
+    RegisterPage.tsx
+    DashboardPage.tsx
+    ProductsPage.tsx
+    CategoriesPage.tsx
+    InventoryPage.tsx
+    SalesPage.tsx
+    PurchasesPage.tsx
+    CustomersPage.tsx
+    SuppliersPage.tsx
+    PaymentsPage.tsx
+    ReportsPage.tsx
+    NotificationsPage.tsx
+    SettingsPage.tsx
+
+  services/
+    supabase.ts
+    auth.ts
+    products.ts
+    sales.ts
+    purchases.ts
+    inventory.ts
+    customers.ts
+    suppliers.ts
+    payments.ts
+    reports.ts
+
+  hooks/
+  types/
+  utils/
+  validations/
+  routes/
+
+supabase/
+  migrations/
+  seed.sql
+  functions/
+
+Also create:
+
+- .env.example
+- README.md
+- Database setup instructions.
+
+You may improve this structure when necessary.
+
+---
+
+# 33. TESTING AND QUALITY ASSURANCE
+
+Test the following before considering the application complete:
+
+1. Registration works.
+2. Login works.
+3. Logout works.
+4. Password reset works.
+5. Dashboard loads real data.
+6. Products can be added.
+7. Products can be edited.
+8. Products can be deleted when permitted.
+9. Categories work.
+10. Stock adjustments work.
+11. Confirmed sales reduce stock.
+12. Received purchases increase stock.
+13. Negative stock is prevented.
+14. Invoice calculations are correct.
+15. Payment records are correct.
+16. Customer records work.
+17. Supplier records work.
+18. Reports use real transaction data.
+19. PDF and CSV exports work.
+20. Notifications work.
+21. RLS security policies work.
+22. Storage uploads work.
+23. Navigation works.
+24. Mobile responsiveness works.
+25. No important buttons are inactive.
+
+Fix errors before completion.
+
+---
+
+# 34. DEVELOPMENT INSTRUCTIONS
+
+Build the project in a structured way.
+
+Do not generate only a dashboard.
+
+Do not stop after creating the landing page.
+
+Do not use fake buttons.
+
+Do not create non-functional forms.
+
+Do not use hardcoded values instead of database records.
+
+Do not use Firebase.
+
+Do not use localStorage as a replacement for PostgreSQL.
+
+Do not claim that Supabase is connected if credentials have not been configured.
+
+Implement real CRUD operations.
+
+Implement proper database relationships.
+
+Implement real authentication.
+
+Implement real inventory calculations.
+
+Implement secure financial transaction handling.
+
+When credentials or external configuration are needed, clearly explain the exact setup steps.
+
+If a feature cannot be completed automatically, provide the required configuration or implementation instructions instead of pretending it works.
+
+---
+
+# 35. FINAL EXPECTATION
+
+The final Stockify application must be:
+
+- Fully functional.
+- Professionally designed.
+- Modern.
+- Responsive.
+- Secure.
+- Database-driven.
+- Easy to navigate.
+- Easy to maintain.
+- Suitable for real small-business workflows.
+
+The final application should look like a professional commercial SaaS inventory management product.
+
+**MOST IMPORTANT FINAL INSTRUCTION:**
+
+Build the complete Stockify Digital Inventory and Sales Management System with React, TypeScript, Tailwind CSS, Supabase Backend and PostgreSQL Database.
+
+Prioritize working functionality, accurate business calculations, secure database operations and professional UI/UX.
+
+Start building the actual application now.
+
+Do not respond with only an explanation or development plan. Generate the working application and its required database setup files.

@@ -1,0 +1,8 @@
+{
+  "name": "STOCKIFY",
+  "description": "Digital Inventory and Sales Management System — Manage Stock. Track Sales. Grow Smarter.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
